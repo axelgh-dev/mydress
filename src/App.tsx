@@ -1,0 +1,103 @@
+import { useEffect, useState } from 'react'
+import type { Challenge } from './game/challenges'
+import { DEFAULT_OUTFIT, PLAYER_NAME, type Outfit } from './game/state'
+import { GameProvider, useGame } from './game/store'
+import { sfx } from './game/sound'
+import { warmup } from './game/warmup'
+import { milestone, sweet } from './game/sweet'
+import { SweetNotes } from './ui/SweetNotes'
+import { Challenges } from './ui/Challenges'
+import { Closet } from './ui/Closet'
+import { Modal } from './ui/common'
+import { Home } from './ui/Home'
+import { Runway } from './ui/Runway'
+import { Studio } from './ui/Studio'
+
+type Screen =
+  | { name: 'home' }
+  | { name: 'free' }
+  | { name: 'challenges' }
+  | { name: 'challenge'; ch: Challenge }
+  | { name: 'runway'; ch: Challenge; run: number }
+  | { name: 'closet' }
+
+function challengeStart(base: Outfit): Outfit {
+  // misma muñeca (cabello, rostro, piel) con ropa básica
+  return { ...structuredClone(base), equipped: structuredClone(DEFAULT_OUTFIT.equipped), tints: {}, scene: 'liso' }
+}
+
+function Game() {
+  const { p, update } = useGame()
+  const [screen, setScreen] = useState<Screen>({ name: 'home' })
+  const [chOutfit, setChOutfit] = useState<Outfit | null>(null)
+  const go = (s: Screen) => setScreen(s)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    warmup(p.outfit)
+    const h = new Date().getHours()
+    if (h >= 0 && h < 5) milestone('night')
+    else sweet('hello')
+  }, [])
+
+  const startChallenge = (ch: Challenge) => {
+    setChOutfit(challengeStart(p.outfit))
+    go({ name: 'challenge', ch })
+  }
+
+  return (
+    <div className="h-full">
+      <SweetNotes />
+      {screen.name === 'home' && (
+        <Home onChallenges={() => go({ name: 'challenges' })} onFree={() => go({ name: 'free' })} onCloset={() => go({ name: 'closet' })} />
+      )}
+      {screen.name === 'free' && (
+        <Studio outfit={p.outfit} setOutfit={(o) => update((s) => ({ ...s, outfit: o }))} onBack={() => go({ name: 'home' })} />
+      )}
+      {screen.name === 'challenges' && <Challenges onPick={startChallenge} onBack={() => go({ name: 'home' })} />}
+      {screen.name === 'challenge' && chOutfit && (
+        <Studio
+          key={screen.ch.id}
+          outfit={chOutfit}
+          setOutfit={setChOutfit}
+          challenge={screen.ch}
+          onBack={() => go({ name: 'challenges' })}
+          onDone={() => go({ name: 'runway', ch: screen.ch, run: Date.now() })}
+        />
+      )}
+      {screen.name === 'runway' && chOutfit && (
+        <Runway
+          key={`${screen.ch.id}-${screen.run}`}
+          outfit={chOutfit}
+          challenge={screen.ch}
+          onRetry={() => go({ name: 'challenge', ch: screen.ch })}
+          onNext={startChallenge}
+          onHome={() => go({ name: 'challenges' })}
+        />
+      )}
+      {screen.name === 'closet' && <Closet onBack={() => go({ name: 'home' })} onWear={() => go({ name: 'free' })} />}
+
+      <Modal open={!p.seenIntro}>
+        <div className="text-center">
+          <div className="mx-auto mb-2 animate-float text-6xl">🎀</div>
+          <h2 className="font-script text-3xl text-blush-500">¡Bienvenida, {PLAYER_NAME}!</h2>
+          <p className="my-3 text-plum/80">Este armario es todo tuyo. Viste a tu muñeca, cambia su peinado y maquillaje, y participa en desafíos de moda para ganar monedas y desbloquear prendas mágicas.</p>
+          <ul className="mb-4 space-y-1 text-left text-sm text-plum/80">
+            <li>👗 <b>Estilo libre</b>: crea sin límites y guarda tus looks.</li>
+            <li>👑 <b>Desafíos</b>: sigue el tema y conquista a los jueces.</li>
+            <li>🎨 Toca una prenda puesta para elegir su <b>color</b>.</li>
+            <li>🎁 Vuelve cada día por tu regalo.</li>
+          </ul>
+          <button className="btn-candy w-full py-3 text-lg" onClick={() => { sfx.sparkle(); update((s) => ({ ...s, seenIntro: true })) }}>¡A jugar! 💖</button>
+        </div>
+      </Modal>
+    </div>
+  )
+}
+
+export default function App() {
+  return (
+    <GameProvider>
+      <Game />
+    </GameProvider>
+  )
+}
