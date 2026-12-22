@@ -5,7 +5,7 @@ import { bangsFor, isRasterHair, RASTER_BANGS, RASTER_HAIR } from '../data/hair'
 import { BANGS, BROW_STYLES, EYE_STYLES, HAIR_STYLES, MOUTH_STYLES, SCENES } from '../doll/art'
 import { Doll } from '../doll/Doll'
 import { outfitThumb } from '../doll/exportPng'
-import { assetUrl, browsSVG, faceSVG, hairBackSVG, hairFrontSVG, headSVG, preload, sceneSVG, scopeSvg } from '../doll/layers'
+import { assetUrl, backgroundLoad, browsSVG, faceSVG, hairBackSVG, hairFrontSVG, headSVG, preload, sceneSVG, scopeSvg } from '../doll/layers'
 import type { Challenge } from '../game/challenges'
 import { sfx } from '../game/sound'
 import { milestone, sweet } from '../game/sweet'
@@ -161,15 +161,15 @@ export function Studio({ outfit, setOutfit, challenge, onBack, onDone }: Props) 
     let h = 0
     const hasIdle = typeof window.requestIdleCallback === 'function'
     const idle = (cb: () => void) => (hasIdle ? window.requestIdleCallback(cb) : setTimeout(cb, 120))
+    let stop = false
+    // de una en una (descarga + decodificación), para no saturar el teléfono
     const step = () => {
       const it = list[n++]
-      if (!it) return
-      preload(assetUrl(it.src))
-      if (it.back) preload(assetUrl(it.back))
-      h = idle(step) as number
+      if (!it || stop) return
+      Promise.all([backgroundLoad(assetUrl(it.src)), it.back ? backgroundLoad(assetUrl(it.back)) : null]).then(() => { if (!stop) h = idle(step) as number })
     }
     h = idle(step) as number
-    return () => { if (hasIdle) window.cancelIdleCallback(h); else clearTimeout(h) }
+    return () => { stop = true; if (hasIdle) window.cancelIdleCallback(h); else clearTimeout(h) }
   }, [cat.slot, owned])
 
   const zoom: Zoom = zoomOff ? 'full' : cat.zoom

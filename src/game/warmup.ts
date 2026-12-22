@@ -3,7 +3,7 @@
 // para que al entrar al estudio todo aparezca al instante.
 import { ITEMS } from '../data/catalog'
 import { RASTER_BANGS, RASTER_HAIR } from '../data/hair'
-import { assetUrl, BODY, buildLayers, preload } from '../doll/layers'
+import { assetUrl, backgroundLoad, BODY, buildLayers } from '../doll/layers'
 import type { Outfit } from './state'
 
 const idle = (fn: () => void) =>
@@ -27,8 +27,9 @@ export function warmup(outfit: Outfit) {
   // de a poquito, para no competir con lo que se ve en pantalla
   let i = 0
   const step = () => {
-    for (const end = Math.min(urls.length, i + 12); i < end; i++) preload(urls[i])
-    if (i < urls.length) setTimeout(() => idle(step), 120)
+    const batch: Promise<void>[] = []
+    for (const end = Math.min(urls.length, i + 6); i < end; i++) batch.push(backgroundLoad(urls[i]))
+    if (i < urls.length) Promise.all(batch).then(() => idle(step))
   }
   // espera a que el service worker controle la página, así todo lo precargado queda guardado para jugar sin internet
   const sw = 'serviceWorker' in navigator ? navigator.serviceWorker : null

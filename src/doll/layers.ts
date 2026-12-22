@@ -51,14 +51,15 @@ function itemLayers(o: Outfit, slot: SlotId, part: 'front' | 'back'): Layer[] {
     if (!src) continue
     const t = o.tints[id]
     const filter = t && t !== 'orig' ? TINT_BY_ID[t]?.filter : undefined
-    out.push({ key: `${part}:${id}`, kind: 'img', src: asset(src), filter })
+    // clave: parte:ranura:prenda (la ranura agrupa reemplazos, aunque vengan de colecciones distintas)
+    out.push({ key: `${part}:${slot}:${id}`, kind: 'img', src: asset(src), filter })
   }
   return out
 }
 
 function decorLayers(o: Outfit, slot: SlotId, behind: boolean): Layer[] {
   return itemLayers(o, slot, 'front').filter((l) => {
-    const id = l.key.slice(6)
+    const id = l.key.split(':')[2]
     return BEHIND_DOLL.has(id) === behind
   })
 }
@@ -78,7 +79,7 @@ export function buildLayers(o: Outfit, opts: { scene?: boolean } = {}): Layer[] 
   else L.push({ key: `hairback:${o.hair.style}`, kind: 'svg', svg: hairBackSVG(o.hair) })
   L.push({ key: 'body', kind: 'body', skin: o.skin })
   L.push({ key: 'head', kind: 'svg', svg: headSVG(o.skin) + faceSVG(o.face, o.skin, o.hair.color) })
-  const headwear = (l: Layer) => HEADWEAR.has(l.key.slice(6))
+  const headwear = (l: Layer) => HEADWEAR.has(l.key.split(':')[2])
   for (const s of DRAW_ORDER) L.push(...itemLayers(o, s, 'front').filter((l) => !headwear(l)))
   // orejas laterales van debajo del flequillo
   const ears = o.equipped.ears?.[0]
@@ -118,14 +119,42 @@ export function scopeSvg(svg: string, prefix?: string): string {
   return out
 }
 
+/** Carga y decodifica una imagen una sola vez; resuelve aunque falle (para no trabar el muñeco). */
+const loading = new Map<string, Promise<void>>()
+const loaded = new Set<string>()
+let foreground = 0
+let resume: (() => void)[] = []
+export function ensureLoaded(src: string, priority: 'high' | 'low' = 'high'): Promise<void> {
+  let p = loading.get(src)
+  if (!p) {
+    const im = new Image()
+    im.decoding = 'async'
+    ;(im as HTMLImageElement & { fetchPriority?: string }).fetchPriority = priority
+    im.src = src
+    p = im.decode().catch(() => {}).then(() => { loaded.add(src) })
+    loading.set(src, p)
+  }
+  if (priority === 'high' && !loaded.has(src)) {
+    // mientras ella espera una prenda, la precarga de fondo se pausa
+    foreground++
+    p.then(() => {
+      if (--foreground === 0) { const r = resume; resume = []; r.forEach((f) => f()) }
+    })
+  }
+  return p
+}
+export const isLoaded = (src: string) => loaded.has(src)
+/** Precarga de fondo: baja prioridad y espera su turno si hay algo que ella está esperando. */
+export function backgroundLoad(src: string): Promise<void> {
+  if (loaded.has(src)) return Promise.resolve()
+  const go = () => ensureLoaded(src, 'low')
+  return foreground === 0 ? go() : new Promise<void>((r) => resume.push(r)).then(go)
+}
 /** Precarga una imagen (al tocar una prenda, antes de soltar el dedo). */
-const preloaded = new Set<string>()
-export function preload(src: string) {
-  if (preloaded.has(src)) return
-  preloaded.add(src)
-  const im = new Image()
-  im.decoding = 'async'
-  im.src = src
+export function preload(src: string) { void ensureLoaded(src) }
+/** Imágenes que necesita una capa para verse completa. */
+export function layerImages(l: Layer): string[] {
+  return l.kind === 'img' ? [l.src] : l.kind === 'tint' ? [l.mask, l.shade] : l.kind === 'body' ? [BODY.mask, BODY.shade, BODY.detail] : []
 }
 export const assetUrl = asset
 
