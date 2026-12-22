@@ -30,5 +30,11 @@ export function warmup(outfit: Outfit) {
     for (const end = Math.min(urls.length, i + 12); i < end; i++) preload(urls[i])
     if (i < urls.length) setTimeout(() => idle(step), 120)
   }
-  idle(step)
+  // espera a que el service worker controle la página, así todo lo precargado queda guardado para jugar sin internet
+  const sw = 'serviceWorker' in navigator ? navigator.serviceWorker : null
+  if (!import.meta.env.PROD || !sw || sw.controller) { idle(step); return }
+  let go = false
+  const start = () => { if (!go) { go = true; idle(step) } }
+  sw.addEventListener('controllerchange', start, { once: true })
+  setTimeout(start, 8000)
 }

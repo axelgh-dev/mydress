@@ -11,7 +11,5 @@ createRoot(document.getElementById('root')!).render(
 
 // instalable y jugable sin internet (solo en la versión publicada, no en desarrollo)
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {})
-  })
+  navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {})
 }
