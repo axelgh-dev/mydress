@@ -6,6 +6,7 @@ import { sfx } from './game/sound'
 import { warmup } from './game/warmup'
 import { asChallenge, fittingOutfit, nextVisit, visitInfo, type Visit } from './game/clients'
 import { BoutiqueArrive, BoutiqueResult } from './ui/Boutique'
+import { ClientBook } from './ui/ClientBook'
 import { milestone, sweet } from './game/sweet'
 import { SweetNotes } from './ui/SweetNotes'
 import { letterUnlocked, LetterView } from './ui/Letter'
@@ -24,6 +25,7 @@ type Screen =
   | { name: 'runway'; ch: Challenge; run: number }
   | { name: 'closet' }
   | { name: 'boutique' }
+  | { name: 'clientBook' }
   | { name: 'boutiqueStudio' }
   | { name: 'boutiqueResult'; run: number }
 
@@ -105,9 +107,11 @@ function Game() {
           key={`${visit.client}-${visit.request}`}
           visit={visit}
           onBack={() => go({ name: 'home' })}
+          onBook={() => go({ name: 'clientBook' })}
           onStart={() => { if (!clientOutfit) setClientOutfit(fittingOutfit(vi.client)); go({ name: 'boutiqueStudio' }) }}
         />
       )}
+      {screen.name === 'clientBook' && <ClientBook onBack={() => go({ name: 'boutique' })} />}
       {screen.name === 'boutiqueStudio' && clientOutfit && (
         <Studio
           key={`${visit.client}-${visit.request}`}

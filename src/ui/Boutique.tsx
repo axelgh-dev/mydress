@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { TAG_LABEL } from '../data/catalog'
 import { Doll } from '../doll/Doll'
+import { outfitThumb } from '../doll/exportPng'
 import { arrivalOutfit, judgeClient, visitInfo, type Visit } from '../game/clients'
 import { sfx } from '../game/sound'
 import { milestone, sweet } from '../game/sweet'
@@ -9,7 +10,7 @@ import { useGame } from '../game/store'
 import { CoinIcon, CoinPill, Confetti, IconButton } from './common'
 
 /** Llega la clienta: se presenta y cuenta qué necesita. */
-export function BoutiqueArrive({ visit, onStart, onBack }: { visit: Visit; onStart: () => void; onBack: () => void }) {
+export function BoutiqueArrive({ visit, onStart, onBack, onBook }: { visit: Visit; onStart: () => void; onBack: () => void; onBook: () => void }) {
   const { p } = useGame()
   const { client, request } = visitInfo(visit)
   const outfit = useMemo(() => arrivalOutfit(client), [client])
@@ -27,6 +28,7 @@ export function BoutiqueArrive({ visit, onStart, onBack }: { visit: Visit; onSta
           <h1 className="font-script text-xl text-blush-500 drop-shadow-sm sm:text-2xl">Boutique de Rachi</h1>
           <p className="text-xs font-semibold text-plum/60">💐 {p.boutique.served} clientas atendidas</p>
         </div>
+        <IconButton label="Libro de clientas" onClick={() => { sfx.tap(); onBook() }}>📖</IconButton>
         <CoinPill coins={p.coins} />
       </header>
 
@@ -96,16 +98,21 @@ export function BoutiqueResult({ visit, outfit, paid: paidNow, onPaid, onNext, o
     if (step < 2 || applied.current) return
     applied.current = true
     const wasExcellent = paid.tip >= verdict.tip && paid.delivered
+    const newBest = verdict.score > (p.boutique.best[client.id] ?? -1)
     update((s) => ({
       ...s,
       coins: s.coins + tipNow,
       xp: s.xp + xpNow,
       boutique: {
+        ...s.boutique,
+        visits: { ...s.boutique.visits, [client.id]: (s.boutique.visits[client.id] ?? 0) + (paid.delivered ? 0 : 1) },
         served: s.boutique.served + (paid.delivered ? 0 : 1),
         excellent: s.boutique.excellent + (r.id === 'excelente' && !wasExcellent ? 1 : 0),
         best: { ...s.boutique.best, [client.id]: Math.max(s.boutique.best[client.id] ?? 0, verdict.score) },
       },
     }))
+    // foto del mejor look para el libro de clientas
+    if (newBest) void outfitThumb(outfit).then((thumb) => update((s) => ({ ...s, boutique: { ...s.boutique, thumbs: { ...s.boutique.thumbs, [client.id]: thumb } } })))
     onPaid({ tip: Math.max(paid.tip, verdict.tip), xp: Math.max(paid.xp, Math.round(verdict.score / 2)), delivered: true })
     if (tipNow) window.setTimeout(() => sfx.coin(), 300)
     for (let i = 0; i < r.hearts; i++) window.setTimeout(() => sfx.star(Math.min(i, 2)), 450 + i * 160)

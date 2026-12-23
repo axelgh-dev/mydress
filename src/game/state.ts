@@ -38,7 +38,11 @@ export interface Progress {
   outfit: Outfit
   seenIntro: boolean
   /** boutique: clientas atendidas, cuántas quedaron encantadas y su mejor calificación */
-  boutique: { served: number; excellent: number; best: Record<string, number> }
+  boutique: {
+    served: number; excellent: number; best: Record<string, number>
+    /** visitas por clienta y foto de su mejor look (para el libro de clientas) */
+    visits: Record<string, number>; thumbs: Record<string, string>
+  }
   /** ya abrió la carta secreta */
   letterRead: boolean
 }
@@ -76,7 +80,7 @@ export function initialProgress(): Progress {
     music: false,
     outfit: structuredClone(DEFAULT_OUTFIT),
     seenIntro: false,
-    boutique: { served: 0, excellent: 0, best: {} },
+    boutique: { served: 0, excellent: 0, best: {}, visits: {}, thumbs: {} },
     letterRead: false,
   }
 }
