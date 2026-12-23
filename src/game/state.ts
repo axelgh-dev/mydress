@@ -37,6 +37,8 @@ export interface Progress {
   music: boolean
   outfit: Outfit
   seenIntro: boolean
+  /** boutique: clientas atendidas, cuántas quedaron encantadas y su mejor calificación */
+  boutique: { served: number; excellent: number; best: Record<string, number> }
 }
 
 export const DEFAULT_OUTFIT: Outfit = {
@@ -72,6 +74,7 @@ export function initialProgress(): Progress {
     music: false,
     outfit: structuredClone(DEFAULT_OUTFIT),
     seenIntro: false,
+    boutique: { served: 0, excellent: 0, best: {} },
   }
 }
 
@@ -85,6 +88,7 @@ export function loadProgress(): Progress {
     // las prendas gratis nuevas siempre se poseen
     merged.owned = Array.from(new Set([...base.owned, ...(data.owned ?? [])]))
     merged.outfit = sanitizeOutfit(merged.outfit)
+    merged.boutique = { ...base.boutique, ...(data.boutique ?? {}) }
     return merged
   } catch {
     return initialProgress()

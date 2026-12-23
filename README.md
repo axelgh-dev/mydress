@@ -55,3 +55,10 @@ en `public/sw.js` (`armario-v1` → `armario-v2`) para que los teléfonos descar
 `src/game/sweet.ts`: apodos (`NICKNAMES`), emojis, frases por evento, probabilidad de cada evento (`CHANCE`),
 logros únicos (`MILESTONES`), la calma entre notitas (`COOLDOWN`, 2.5 min) y el máximo por sesión (`SESSION_MAX`).
 Los logros ya mostrados se guardan en `localStorage` (`armario-rachi-sweet`).
+
+## Boutique (clientas)
+
+`src/game/clients.ts`: las 5 clientas (Sofía, Lirio, Kira, Doña Carmen, Marina) con su piel, cabello, rostro,
+rasgos fijos (`traits`, no se pueden quitar), ropa con la que llegan, complexión (`build`) y sus pedidos
+(estilos, fondos y algo que piden sí o sí). `judgeClient` califica de "Muy mal" a "¡Excelente!" y da propina;
+si se vuelve a vestir a la misma clienta solo se paga la mejora. Pantallas en `src/ui/Boutique.tsx`.

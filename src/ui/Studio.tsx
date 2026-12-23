@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
-import { ITEM_BY_ID, ITEMS, TAG_LABEL, type Item, type SlotId } from '../data/catalog'
+import { ITEM_BY_ID, ITEMS, MULTI_SLOTS, TAG_LABEL, type Item, type SlotId } from '../data/catalog'
 import { EYES, HAIR, LIPS, SKIN, TINTS } from '../data/palettes'
 import { bangsFor, isRasterHair, RASTER_BANGS, RASTER_HAIR } from '../data/hair'
 import { BANGS, BROW_STYLES, EYE_STYLES, HAIR_STYLES, MOUTH_STYLES, SCENES } from '../doll/art'
@@ -47,11 +47,31 @@ interface Props {
   challenge?: Challenge
   onBack: () => void
   onDone?: () => void
+  /** boutique: prendas que son parte de la clienta (no se quitan) */
+  locked?: string[]
+  /** boutique: su piel, rostro y cabello no se cambian */
+  lockIdentity?: boolean
+  build?: { sx: number; sy: number }
+  doneLabel?: string
 }
 
-export function Studio({ outfit, setOutfit, challenge, onBack, onDone }: Props) {
+export function Studio({ outfit, setOutfit: setOutfitRaw, challenge, onBack, onDone, locked, lockIdentity, build, doneLabel = '¡A la pasarela! ✨' }: Props) {
+  // los rasgos de la clienta siempre se quedan puestos
+  const setOutfit = (o: Outfit) => {
+    if (!locked?.length) return setOutfitRaw(o)
+    const equipped = { ...o.equipped }
+    for (const id of locked) {
+      const it = ITEM_BY_ID[id]
+      if (!it) continue
+      const cur = equipped[it.slot] ?? []
+      if (!cur.includes(id)) equipped[it.slot] = MULTI_SLOTS.includes(it.slot) ? [...cur, id] : [id]
+    }
+    setOutfitRaw({ ...o, equipped })
+  }
+  const lockedSingle = new Set((locked ?? []).map((id) => ITEM_BY_ID[id]?.slot).filter((sl) => sl && !MULTI_SLOTS.includes(sl)))
+  const cats = CATS.filter((c) => !(lockIdentity && ['hair', 'face', 'skin'].includes(c.id)) && !(c.slot && lockedSingle.has(c.slot)))
   const { p, update } = useGame()
-  const [cat, setCat] = useState<Cat>(CATS[3])
+  const [cat, setCat] = useState<Cat>(() => CATS.find((c) => c.id === 'top')!)
   const [history, setHistory] = useState<Outfit[]>([])
   const [burst, setBurst] = useState(0)
   const [buying, setBuying] = useState<Item | null>(null)
@@ -59,7 +79,8 @@ export function Studio({ outfit, setOutfit, challenge, onBack, onDone }: Props) 
   const [lookName, setLookName] = useState('')
   const [zoomOff, setZoomOff] = useState(false)
   const [toast, setToast] = useToast()
-  const [briefOpen, setBriefOpen] = useState(!!challenge)
+  // en la boutique el pedido ya se presentó al llegar la clienta
+  const [briefOpen, setBriefOpen] = useState(!!challenge && !lockIdentity)
   const navRef = useRef<HTMLElement>(null)
 
   const owned = useMemo(() => new Set(p.owned), [p.owned])
@@ -70,6 +91,7 @@ export function Studio({ outfit, setOutfit, challenge, onBack, onDone }: Props) 
   }
 
   const onItem = (it: Item) => {
+    if (locked?.includes(it.id)) { sfx.tap(); setToast('Eso es parte de su estilo ✨'); return }
     if (!owned.has(it.id)) { sfx.tap(); setBuying(it); return }
     const was = isEquipped(outfit, it.id)
     if (was && it.slot === 'underwear') return
@@ -120,6 +142,11 @@ export function Studio({ outfit, setOutfit, challenge, onBack, onDone }: Props) 
       if (m.length && chance(0.18)) eq[s] = [pick(m).id]
     }
     if (chance(0.5)) eq.faceitems = [pick(mine('faceitems')).id]
+    if (lockIdentity) {
+      commit({ ...outfit, equipped: eq, tints: {} })
+      setBurst((b) => b + 1)
+      return
+    }
     commit({
       ...outfit,
       equipped: eq,
@@ -197,7 +224,7 @@ export function Studio({ outfit, setOutfit, challenge, onBack, onDone }: Props) 
         <div className="relative mx-auto flex min-h-0 w-full flex-1 items-center justify-center px-3 pb-2 wide:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <div className="relative h-full">
             <div className="relative h-full overflow-hidden rounded-[2rem] shadow-[0_16px_40px_-16px_rgba(156,45,86,.5)] ring-4 ring-white" onDoubleClick={() => setZoomOff((z) => !z)}>
-              <Doll outfit={outfit} zoom={zoom} className="h-full" />
+              <Doll outfit={outfit} zoom={zoom} build={build} className="h-full" />
               {burst > 0 && <SparkleBurst key={burst} y={zoom === 'face' ? 50 : 40} />}
             </div>
             {/* herramientas flotantes */}
@@ -213,7 +240,7 @@ export function Studio({ outfit, setOutfit, challenge, onBack, onDone }: Props) 
         {challenge && (
           <div className="pointer-events-none fixed right-0 bottom-[max(0.9rem,env(safe-area-inset-bottom))] left-0 z-30 flex justify-center wide:hidden">
             <button onClick={() => { sfx.fanfare(); onDone?.() }} className="btn-candy pointer-events-auto px-8 py-3 text-lg">
-              ¡A la pasarela! ✨
+              {doneLabel}
             </button>
           </div>
         )}
@@ -222,7 +249,7 @@ export function Studio({ outfit, setOutfit, challenge, onBack, onDone }: Props) 
       {/* guardarropa */}
       <aside className="flex h-[46%] min-h-[290px] flex-col rounded-t-[2rem] bg-white/80 shadow-[0_-10px_30px_-15px_rgba(156,45,86,.4)] backdrop-blur wide:h-full wide:min-h-0 wide:w-[460px] wide:rounded-none wide:rounded-l-[2rem] short:w-[56%] lg:w-[520px]">
         <nav ref={navRef} className="scroll-x fade-x md-wrap flex shrink-0 snap-x gap-2 px-3 pt-3 pb-2 md:flex-wrap md:justify-center md:gap-1.5">
-          {CATS.map((c) => {
+          {cats.map((c) => {
             const active = c.id === cat.id
             const count = (c.slot ? (outfit.equipped[c.slot]?.length ?? 0) : 0) + (c.slot2 ? (outfit.equipped[c.slot2]?.length ?? 0) : 0)
             return (
@@ -288,7 +315,7 @@ export function Studio({ outfit, setOutfit, challenge, onBack, onDone }: Props) 
         {challenge && (
           <div className="hidden shrink-0 justify-center border-t-2 border-blush-50 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] wide:flex short:pt-2 short:pb-2">
             <button onClick={() => { sfx.fanfare(); onDone?.() }} className="btn-candy w-full max-w-xs py-3 text-lg short:py-2 short:text-base">
-              ¡A la pasarela! ✨
+              {doneLabel}
             </button>
           </div>
         )}

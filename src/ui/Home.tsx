@@ -9,11 +9,12 @@ import { CoinIcon, CoinPill, Confetti, IconButton, LevelBadge, Modal } from './c
 
 interface Props {
   onChallenges: () => void
+  onBoutique: () => void
   onFree: () => void
   onCloset: () => void
 }
 
-export function Home({ onChallenges, onFree, onCloset }: Props) {
+export function Home({ onChallenges, onBoutique, onFree, onCloset }: Props) {
   const { p, update } = useGame()
   const [settings, setSettings] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
@@ -59,7 +60,7 @@ export function Home({ onChallenges, onFree, onCloset }: Props) {
           <p className="mt-1 hidden text-plum/70 md:block short:hidden">Viste, combina y brilla en la pasarela. Gana monedas, desbloquea prendas y guarda tus looks favoritos.</p>
 
           <div className="mt-4 hidden flex-col gap-3 wide:flex wide:max-w-sm short:mt-3 short:gap-2">
-            <MenuButtons p={{ dailyReady, totalStars }} onChallenges={onChallenges} onFree={onFree} onCloset={onCloset} onGift={claim} looks={p.looks.length} />
+            <MenuButtons p={{ dailyReady, totalStars }} onChallenges={onChallenges} onBoutique={onBoutique} served={p.boutique.served} onFree={onFree} onCloset={onCloset} onGift={claim} looks={p.looks.length} />
           </div>
         </div>
 
@@ -70,7 +71,7 @@ export function Home({ onChallenges, onFree, onCloset }: Props) {
         </div>
 
         <div className="flex w-full max-w-sm flex-col gap-2.5 wide:hidden">
-          <MenuButtons p={{ dailyReady, totalStars }} onChallenges={onChallenges} onFree={onFree} onCloset={onCloset} onGift={claim} looks={p.looks.length} />
+          <MenuButtons p={{ dailyReady, totalStars }} onChallenges={onChallenges} onBoutique={onBoutique} served={p.boutique.served} onFree={onFree} onCloset={onCloset} onGift={claim} looks={p.looks.length} />
         </div>
       </main>
 
@@ -109,15 +110,18 @@ export function Home({ onChallenges, onFree, onCloset }: Props) {
   )
 }
 
-function MenuButtons({ p, onChallenges, onFree, onCloset, onGift, looks }: { p: { dailyReady: boolean; totalStars: number }; onChallenges: () => void; onFree: () => void; onCloset: () => void; onGift: () => void; looks: number }) {
+function MenuButtons({ p, onChallenges, onBoutique, served, onFree, onCloset, onGift, looks }: { p: { dailyReady: boolean; totalStars: number }; onChallenges: () => void; onBoutique: () => void; served: number; onFree: () => void; onCloset: () => void; onGift: () => void; looks: number }) {
   return (
     <>
       <button className="btn-candy flex items-center justify-center gap-2 py-3.5 text-lg" onClick={() => { sfx.pop(); onChallenges() }}>
         👑 Desafíos de moda <span className="rounded-full bg-white/30 px-2 text-sm">⭐ {p.totalStars}</span>
       </button>
+      <button className="btn-candy mint flex items-center justify-center gap-2 py-3 text-lg short:py-2.5" onClick={() => { sfx.pop(); onBoutique() }}>
+        💐 Boutique: viste a tus clientas {served > 0 && <span className="rounded-full bg-white/30 px-2 text-sm">{served}</span>}
+      </button>
       <div className="grid grid-cols-2 gap-2.5">
-        <button className="btn-candy lilac py-3" onClick={() => { sfx.pop(); onFree() }}>👗 Estilo libre</button>
-        <button className="btn-candy mint py-3" onClick={() => { sfx.pop(); onCloset() }}>💖 Armario {looks > 0 ? `(${looks})` : ''}</button>
+        <button className="btn-candy lilac py-3 short:py-2.5" onClick={() => { sfx.pop(); onFree() }}>👗 Estilo libre</button>
+        <button className="btn-candy white py-3 short:py-2.5" onClick={() => { sfx.pop(); onCloset() }}>💖 Armario {looks > 0 ? `(${looks})` : ''}</button>
       </div>
       {p.dailyReady && (
         <button className="btn-candy peach animate-pulse py-2.5" onClick={onGift}>🎁 ¡Reclama tu regalo diario!</button>

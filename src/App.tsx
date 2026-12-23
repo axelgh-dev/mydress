@@ -4,6 +4,8 @@ import { DEFAULT_OUTFIT, PLAYER_NAME, type Outfit } from './game/state'
 import { GameProvider, useGame } from './game/store'
 import { sfx } from './game/sound'
 import { warmup } from './game/warmup'
+import { asChallenge, fittingOutfit, nextVisit, visitInfo, type Visit } from './game/clients'
+import { BoutiqueArrive, BoutiqueResult } from './ui/Boutique'
 import { milestone, sweet } from './game/sweet'
 import { SweetNotes } from './ui/SweetNotes'
 import { Challenges } from './ui/Challenges'
@@ -20,6 +22,9 @@ type Screen =
   | { name: 'challenge'; ch: Challenge }
   | { name: 'runway'; ch: Challenge; run: number }
   | { name: 'closet' }
+  | { name: 'boutique' }
+  | { name: 'boutiqueStudio' }
+  | { name: 'boutiqueResult'; run: number }
 
 function challengeStart(base: Outfit): Outfit {
   // misma muñeca (cabello, rostro, piel) con ropa básica
@@ -39,6 +44,16 @@ function Game() {
     else sweet('hello')
   }, [])
 
+  // boutique
+  const [visit, setVisit] = useState<Visit>(() => nextVisit())
+  const [clientOutfit, setClientOutfit] = useState<Outfit | null>(null)
+  const [paid, setPaid] = useState({ tip: 0, xp: 0, delivered: false })
+  const openBoutique = (fresh: boolean) => {
+    if (fresh) { setVisit((v) => nextVisit(v)); setPaid({ tip: 0, xp: 0, delivered: false }); setClientOutfit(null) }
+    go({ name: 'boutique' })
+  }
+  const vi = visitInfo(visit)
+
   const startChallenge = (ch: Challenge) => {
     setChOutfit(challengeStart(p.outfit))
     go({ name: 'challenge', ch })
@@ -48,7 +63,7 @@ function Game() {
     <div className="h-full">
       <SweetNotes />
       {screen.name === 'home' && (
-        <Home onChallenges={() => go({ name: 'challenges' })} onFree={() => go({ name: 'free' })} onCloset={() => go({ name: 'closet' })} />
+        <Home onChallenges={() => go({ name: 'challenges' })} onBoutique={() => openBoutique(paid.delivered)} onFree={() => go({ name: 'free' })} onCloset={() => go({ name: 'closet' })} />
       )}
       {screen.name === 'free' && (
         <Studio outfit={p.outfit} setOutfit={(o) => update((s) => ({ ...s, outfit: o }))} onBack={() => go({ name: 'home' })} />
@@ -72,6 +87,40 @@ function Game() {
           onRetry={() => go({ name: 'challenge', ch: screen.ch })}
           onNext={startChallenge}
           onHome={() => go({ name: 'challenges' })}
+        />
+      )}
+      {screen.name === 'boutique' && (
+        <BoutiqueArrive
+          key={`${visit.client}-${visit.request}`}
+          visit={visit}
+          onBack={() => go({ name: 'home' })}
+          onStart={() => { if (!clientOutfit) setClientOutfit(fittingOutfit(vi.client)); go({ name: 'boutiqueStudio' }) }}
+        />
+      )}
+      {screen.name === 'boutiqueStudio' && clientOutfit && (
+        <Studio
+          key={`${visit.client}-${visit.request}`}
+          outfit={clientOutfit}
+          setOutfit={setClientOutfit}
+          challenge={asChallenge(visit)}
+          locked={vi.client.traits}
+          lockIdentity
+          build={vi.client.build}
+          doneLabel="Entregar look 💝"
+          onBack={() => go({ name: 'boutique' })}
+          onDone={() => go({ name: 'boutiqueResult', run: Date.now() })}
+        />
+      )}
+      {screen.name === 'boutiqueResult' && clientOutfit && (
+        <BoutiqueResult
+          key={screen.run}
+          visit={visit}
+          outfit={clientOutfit}
+          paid={paid}
+          onPaid={setPaid}
+          onRetry={() => go({ name: 'boutiqueStudio' })}
+          onNext={() => openBoutique(true)}
+          onHome={() => go({ name: 'home' })}
         />
       )}
       {screen.name === 'closet' && <Closet onBack={() => go({ name: 'home' })} onWear={() => go({ name: 'free' })} />}

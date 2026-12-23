@@ -8,6 +8,8 @@ interface Props {
   className?: string
   zoom?: 'full' | 'face' | 'upper' | 'legs'
   animate?: boolean
+  /** complexión de la clienta: ancho y alto (sutil, p. ej. 0.96–1.04) */
+  build?: { sx: number; sy: number }
 }
 
 const ZOOM: Record<string, string> = {
@@ -165,7 +167,7 @@ const LayerView = memo(
   },
 )
 
-function DollBase({ outfit, scene = true, className = '', zoom = 'full', animate = true }: Props) {
+function DollBase({ outfit, scene = true, className = '', zoom = 'full', animate = true, build }: Props) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const layers = useMemo(() => buildLayers(outfit, { scene }), [outfit, scene])
   const { shown, pending } = useLayerTransitions(layers)
@@ -177,8 +179,10 @@ function DollBase({ outfit, scene = true, className = '', zoom = 'full', animate
         style={{ transform: ZOOM[zoom], transformOrigin: '50% 24%', transition: `transform 900ms ${EASE}` }}
       >
         {shown.filter(isScene).map((l) => <LayerView key={l.key} l={l} uid={uid} leaving={l.leaving} />)}
-        <div className={`absolute inset-0 ${animate ? 'animate-breathe' : ''}`}>
-          {shown.filter((l) => !isScene(l)).map((l) => <LayerView key={l.key} l={l} uid={uid} leaving={l.leaving} />)}
+        <div className="absolute inset-0" style={build ? { transform: `scale(${build.sx}, ${build.sy})`, transformOrigin: '50% 93%', transition: `transform 700ms ${EASE}` } : undefined}>
+          <div className={`absolute inset-0 ${animate ? 'animate-breathe' : ''}`}>
+            {shown.filter((l) => !isScene(l)).map((l) => <LayerView key={l.key} l={l} uid={uid} leaving={l.leaving} />)}
+          </div>
         </div>
       </div>
       {/* si la red va lenta, un brillito discreto avisa que la prenda viene en camino */}

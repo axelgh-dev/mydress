@@ -7,7 +7,7 @@ export const NICKNAMES = ['Rachel', 'Rachi', 'Rachita', 'Rachelina', 'Rachiii', 
 const EMOJIS = ['🌸', '💖', '✨', '🎀', '🍓', '🧸', '🌷', '💕', '🦋', '🍰', '🐰', '🫶', '🌼', '💫', '🍒', '☁️', '🐱', '🌙']
 
 export type SweetEvent =
-  | 'buy' | 'save' | 'dress' | 'daily' | 'levelup' | 'runway' | 'stars3' | 'hello'
+  | 'buy' | 'save' | 'dress' | 'daily' | 'levelup' | 'runway' | 'stars3' | 'hello' | 'client'
 export interface SweetNote { id: number; text: string; emoji: string; special?: boolean }
 
 const LINES: Record<SweetEvent, string[]> = {
@@ -19,8 +19,9 @@ const LINES: Record<SweetEvent, string[]> = {
   runway: ['¡Qué bonito desfile, {n}!', 'Los jueces quedaron encantados, {n}', '¡Muy bien hecho, {n}!'],
   stars3: ['¡Muy bien hecho, {n}! Tres estrellitas', '¡Perfecta, {n}!', 'Nadie desfila como tú, {n}'],
   hello: [],
+  client: ['¡Tu clienta salió feliz, {n}!', 'Qué talento tienes, {n}', 'La boutique más linda es la tuya, {n}', '¡Muy bien hecho, {n}!'],
 }
-const CHANCE: Record<SweetEvent, number> = { buy: 0.35, save: 0.6, dress: 0.05, daily: 0.7, levelup: 1, runway: 0.35, stars3: 0.85, hello: 0.6 }
+const CHANCE: Record<SweetEvent, number> = { buy: 0.35, save: 0.6, dress: 0.05, daily: 0.7, levelup: 1, runway: 0.35, stars3: 0.85, hello: 0.6, client: 0.45 }
 
 // logros únicos: aparecen siempre (una sola vez) y con un brillo especial
 export const MILESTONES: Record<string, string> = {
@@ -35,6 +36,8 @@ export const MILESTONES: Record<string, string> = {
   streak3: 'Tres días seguidos, {n}. Me encanta verte por aquí',
   streak7: '¡Una semana entera, {n}! Eres lo máximo',
   night: 'Jugando de noche, {n}… no te desveles mucho',
+  firstHappy: 'Tu primera clienta encantada, {n}. ¡La boutique ya es famosa!',
+  clients10: '¡Diez clientas atendidas, {n}! Toda una diseñadora'
 }
 
 const KEY = 'armario-rachi-sweet'
