@@ -48,6 +48,9 @@ export const CLIENTS: Client[] = [
     build: { sx: 0.98, sy: 1.02 },
     requests: [
       { id: 'entrevista', short: 'Entrevista de trabajo', text: 'Mañana tengo una entrevista de trabajo. Quiero verme seria… ¡pero linda!', tags: ['elegante', 'casual', 'romantico'], scenes: ['cafe', 'liso'], must: { slots: ['jacket'], label: 'una chaqueta o blazer' } },
+      { id: 'cita', short: 'Primera cita', text: 'Tengo una cita con alguien del trabajo… ¡no le digas a nadie! Quiero verme linda sin exagerar.', tags: ['romantico', 'elegante', 'tierno'], scenes: ['cafe', 'jardin'] },
+      { id: 'lluvia', short: 'Lunes de lluvia', text: 'Pronostican lluvia todo el día y tengo junta temprano. ¡Ayúdame a no morir de frío!', tags: ['cozy', 'casual', 'elegante'], scenes: ['cuarto', 'nieve'], must: { slots: ['jacket'], label: 'algo para la lluvia' } },
+      { id: 'ascenso', short: 'Cena por su ascenso', text: '¡Me ascendieron! Esta noche lo celebro en un restaurante bonito.', tags: ['elegante', 'romantico', 'magico'], scenes: ['castillo', 'noche'], must: { slots: ['dress'], label: 'un vestido' } },
       { id: 'viernes', short: 'Viernes de oficina', text: 'Es viernes casual en la oficina y después voy por un café. ¡Algo cómodo con estilo!', tags: ['casual', 'cozy', 'elegante'], scenes: ['cafe', 'cuarto'] },
     ],
   },
@@ -59,6 +62,9 @@ export const CLIENTS: Client[] = [
     build: { sx: 0.96, sy: 1 },
     requests: [
       { id: 'baile', short: 'Baile bajo la luna', text: 'Esta noche hay un baile de hadas bajo la luna llena. ¡Quiero brillar muchísimo!', tags: ['magico', 'fantasia', 'elegante'], scenes: ['noche', 'bosque'], must: { slots: ['wings'], label: 'alas' } },
+      { id: 'reina', short: 'Coronación del bosque', text: 'Me eligieron reina de las flores por un día. ¡Necesito verme majestuosa!', tags: ['elegante', 'magico', 'natural'], scenes: ['bosque', 'castillo'], must: { slots: ['dress'], label: 'un vestido' } },
+      { id: 'invierno', short: 'Primera nevada', text: 'Es mi primera nevada fuera del bosque. ¡No sé qué ponerme para no congelarme las alitas!', tags: ['cozy', 'fantasia', 'tierno'], scenes: ['nieve'], must: { slots: ['jacket'], label: 'algo calientito' } },
+      { id: 'ciudad', short: 'Visita a la ciudad', text: 'Voy a la ciudad a ver cómo viven los humanos. Quiero pasar desapercibida… pero mona.', tags: ['casual', 'tierno', 'natural'], scenes: ['cafe', 'jardin'] },
       { id: 'mariposas', short: 'Picnic con mariposas', text: 'Voy a un picnic con mis amigas las mariposas. Algo fresco y natural, por favor.', tags: ['natural', 'tierno', 'fantasia'], scenes: ['jardin', 'bosque'] },
     ],
   },
@@ -70,6 +76,9 @@ export const CLIENTS: Client[] = [
     build: { sx: 1, sy: 0.98 },
     requests: [
       { id: 'concierto', short: 'Concierto con su banda', text: '¡Mi banda toca esta noche! Quiero algo rudo… pero cute.', tags: ['rockero', 'gotico', 'tierno'], scenes: ['pasarela', 'noche'], must: { slots: ['jacket'], label: 'una chaqueta' } },
+      { id: 'sesion', short: 'Sesión de fotos del disco', text: '¡Sacamos disco nuevo! Necesito un look oscuro y misterioso para la portada.', tags: ['gotico', 'rockero', 'magico'], scenes: ['noche', 'pasarela'] },
+      { id: 'abuela', short: 'Comida con su abuela', text: 'Voy a comer con mi abuela y no quiero que se asuste… ¡pero sigo siendo yo!', tags: ['tierno', 'casual', 'rockero'], scenes: ['cafe', 'cuarto'] },
+      { id: 'halloween', short: 'Fiesta de disfraces', text: 'Fiesta de disfraces en el bar. ¡Quiero el disfraz más cute y tenebroso!', tags: ['gotico', 'fantasia', 'tierno'], scenes: ['noche', 'bosque'], must: { slots: ['horns', 'tail', 'wings'], label: 'cuernitos, cola o alas' } },
       { id: 'festival', short: 'Festival de verano', text: 'Festival de música al aire libre. Hace calor, ¡pero no pierdo mi estilo!', tags: ['rockero', 'casual', 'playa'], scenes: ['playa', 'jardin'] },
     ],
   },
@@ -81,6 +90,9 @@ export const CLIENTS: Client[] = [
     build: { sx: 1.03, sy: 0.96 },
     requests: [
       { id: 'boda', short: 'La boda de su nieta', text: '¡Se casa mi nieta! Quiero estar elegantísima, mijita.', tags: ['elegante', 'romantico', 'cozy'], scenes: ['castillo', 'jardin'], must: { slots: ['dress'], label: 'un vestido' } },
+      { id: 'baile', short: 'Baile de salón', text: 'Hoy hay baile de danzón en la plaza. ¡Todavía tengo mis pasos, mija!', tags: ['romantico', 'elegante', 'bohemio'], scenes: ['pasarela', 'castillo'], must: { slots: ['dress'], label: 'un vestido con vuelo' } },
+      { id: 'jardin', short: 'Concurso de rosas', text: 'Presento mis rosas en el concurso del barrio. Algo fresco para estar al sol.', tags: ['natural', 'romantico', 'tierno'], scenes: ['jardin'] },
+      { id: 'nietos', short: 'Tarde con sus nietos', text: 'Me toca cuidar a mis nietos toda la tarde. ¡Algo cómodo para jugar en el piso!', tags: ['cozy', 'casual', 'tierno'], scenes: ['cuarto', 'jardin'] },
       { id: 'te', short: 'Tarde de té', text: 'Tarde de té y galletitas con mis amigas del barrio. Algo calientito y bonito.', tags: ['cozy', 'romantico', 'tierno'], scenes: ['cafe', 'cuarto'] },
     ],
   },
@@ -92,6 +104,9 @@ export const CLIENTS: Client[] = [
     build: { sx: 0.99, sy: 1.03 },
     requests: [
       { id: 'playa', short: 'Día de playa', text: '¡Día de playa con mis amigas! Sol, olas y helado de coco.', tags: ['playa', 'casual', 'tierno'], scenes: ['playa'] },
+      { id: 'acuario', short: 'Voluntaria en el acuario', text: 'Hoy ayudo en el acuario con los pingüinos. ¡Quiero algo marino y tierno!', tags: ['playa', 'tierno', 'fantasia'], scenes: ['playa', 'noche'] },
+      { id: 'boda', short: 'Boda en la playa', text: 'Mi mejor amiga se casa en la playa al atardecer. ¡Algo romántico pero descalza!', tags: ['romantico', 'playa', 'elegante'], scenes: ['playa'], must: { slots: ['dress'], label: 'un vestido' } },
+      { id: 'mercado', short: 'Mercadito artesanal', text: 'Vendo collares de conchitas en el mercadito del puerto. ¡Algo bohemio con mucho estilo!', tags: ['bohemio', 'natural', 'playa'], scenes: ['jardin', 'playa'], must: { slots: ['accessories'], label: 'accesorios' } },
       { id: 'fogata', short: 'Fogata al atardecer', text: 'Fogata en la playa al atardecer, con guitarra y estrellitas. Algo bohemio y cómodo.', tags: ['playa', 'bohemio', 'cozy'], scenes: ['playa', 'noche'], must: { slots: ['jacket'], label: 'algo para abrigarse' } },
     ],
   },
