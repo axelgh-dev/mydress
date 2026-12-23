@@ -19,6 +19,24 @@ const ZOOM: Record<string, string> = {
   legs: 'translateY(-62%) scale(1.6)',
 }
 
+const SNOWY = new Set(['navidad', 'nieve'])
+
+/** Copitos de nieve cayendo suave sobre el fondo (detrás de la muñeca). */
+const Snow = memo(function Snow() {
+  const [flakes] = useState(() =>
+    Array.from({ length: 26 }, (_, i) => ({ x: (i * 37) % 100, size: 3 + ((i * 7) % 5), dur: 7 + ((i * 13) % 7), delay: -((i * 17) % 12), drift: ((i % 5) - 2) * 6 })),
+  )
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" style={{ animation: 'fadeIn 1s ease-out both' }}>
+      {flakes.map((f, i) => (
+        <div key={i} className="absolute top-0 h-full" style={{ left: `${f.x}%`, animation: `snowFall ${f.dur}s linear ${f.delay}s infinite`, ['--drift' as string]: `${f.drift}px` }}>
+          <div className="rounded-full bg-white" style={{ width: f.size, height: f.size, opacity: 0.85, boxShadow: '0 0 4px rgba(255,255,255,.9)' }} />
+        </div>
+      ))}
+    </div>
+  )
+})
+
 const FADE_MS = 320
 const HOLD_MS = 650
 const EASE = 'cubic-bezier(.22,.8,.3,1)'
@@ -179,6 +197,7 @@ function DollBase({ outfit, scene = true, className = '', zoom = 'full', animate
         style={{ transform: ZOOM[zoom], transformOrigin: '50% 24%', transition: `transform 900ms ${EASE}` }}
       >
         {shown.filter(isScene).map((l) => <LayerView key={l.key} l={l} uid={uid} leaving={l.leaving} />)}
+        {scene && SNOWY.has(outfit.scene) && <Snow />}
         <div className="absolute inset-0" style={build ? { transform: `scale(${build.sx}, ${build.sy})`, transformOrigin: '50% 93%', transition: `transform 700ms ${EASE}` } : undefined}>
           <div className={`absolute inset-0 ${animate ? 'animate-breathe' : ''}`}>
             {shown.filter((l) => !isScene(l)).map((l) => <LayerView key={l.key} l={l} uid={uid} leaving={l.leaving} />)}

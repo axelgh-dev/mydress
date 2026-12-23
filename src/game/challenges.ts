@@ -22,7 +22,7 @@ export const CHALLENGES: Challenge[] = [
   { id: 'hadas', title: 'Reina de las hadas', emoji: '🧚', blurb: 'El bosque te eligió como su reina. Magia y naturaleza.', tags: ['fantasia', 'magico', 'natural'], scenes: ['bosque', 'jardin'], color: '#c8ecd0' },
   { id: 'brujas', title: 'Noche de brujas', emoji: '🦇', blurb: 'Luna llena, calabazas y un toque de misterio.', tags: ['gotico', 'magico', 'fantasia'], scenes: ['noche', 'castillo'], color: '#a99cc9' },
   { id: 'sirena', title: 'Sirena del atardecer', emoji: '🧜‍♀️', blurb: 'Brillos de escamas y reflejos del mar.', tags: ['playa', 'magico', 'fantasia'], scenes: ['playa'], color: '#a8dce8' },
-  { id: 'navidad', title: 'Navidad en casa', emoji: '🎄', blurb: 'Chimenea, galletas y abrazos. Cálida y adorable.', tags: ['cozy', 'tierno', 'romantico'], scenes: ['nieve', 'cuarto'], color: '#f2b8b8' },
+  { id: 'navidad', title: 'Navidad en casa', emoji: '🎄', blurb: 'Chimenea, galletas y abrazos. Cálida y adorable.', tags: ['cozy', 'tierno', 'romantico'], scenes: ['nieve', 'cuarto', 'navidad'], color: '#f2b8b8' },
   { id: 'baile', title: 'Baile real del castillo', emoji: '👑', blurb: 'Candelabros, valses y una entrada inolvidable.', tags: ['elegante', 'romantico', 'magico'], scenes: ['castillo'], color: '#e8c9f0' },
   { id: 'gala', title: 'Gala de alta costura', emoji: '💎', blurb: 'La pasarela más exclusiva. Sorprende a todos.', tags: ['elegante', 'gotico', 'magico'], scenes: ['pasarela', 'castillo'], color: '#f0b6cf' },
 ]

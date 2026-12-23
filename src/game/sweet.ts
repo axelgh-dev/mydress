@@ -1,3 +1,4 @@
+import { holidayGreeting } from './events'
 // Notitas sorpresa: mensajes cariñosos que aparecen de vez en cuando, sin interrumpir.
 // - Cada evento tiene solo una probabilidad de mostrar algo (no siempre).
 // - Entre una notita y otra hay al menos unos minutos de calma, y como mucho unas pocas por sesión.
@@ -86,7 +87,7 @@ export function sweet(ev: SweetEvent) {
     if (m.hello === today) return
     store({ ...m, hello: today })
     const h = new Date().getHours()
-    line = h < 6 ? 'Hola, {n}… ¿no puedes dormir? Vamos a vestirnos lindo' : h < 12 ? 'Buenos días, {n}' : h < 19 ? 'Buenas tardes, {n}' : 'Buenas noches, {n}'
+    line = holidayGreeting() ?? (h < 6 ? 'Hola, {n}… ¿no puedes dormir? Vamos a vestirnos lindo' : h < 12 ? 'Buenos días, {n}' : h < 19 ? 'Buenas tardes, {n}' : 'Buenas noches, {n}')
   } else {
     line = pick(LINES[ev], lastLine)
   }

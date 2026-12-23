@@ -390,7 +390,10 @@ export const SCENES = [
   { id: 'castillo', name: 'Salón del castillo' },
   { id: 'nieve', name: 'Invierno cozy' },
   { id: 'liso', name: 'Rosa pastel' },
+  { id: 'navidad', name: 'Navidad cozy' },
 ]
+/** fondos de temporada: solo se ofrecen durante su evento */
+export const SEASONAL_SCENES = new Set(['navidad'])
 
 function rand(seed: number) {
   let x = seed
@@ -538,6 +541,40 @@ export function sceneSVG(id: string): string {
       s += `<path d="M66 460 Q190 420 314 460 V474 H66z" fill="#fff"/>`
       s += `<rect y="880" width="800" height="320" fill="#d7b899"/><ellipse cx="380" cy="1080" rx="260" ry="60" fill="#e57373" opacity="0.7"/>`
       for (let i = 0; i < 80; i++) s += `<circle cx="${r() * 800}" cy="${r() * 1200}" r="${1.5 + r() * 3}" fill="#fff" opacity="${0.5 + r() * 0.5}"/>`
+      break
+    }
+    case 'navidad': {
+      s += `<defs>${grad('nw', ['#fbe3ea', '#f6d2dd'])}${grad('nf', ['#e9c2a8', '#d9a98d'])}${grad('nsky', ['#5b5fa8', '#b9a6d9'])}${grad('ntree', ['#8fcfae', '#5fa88a'])}</defs>`
+      s += `<rect width="800" height="1200" fill="url(#nw)"/>`
+      // papel tapiz de rayas suaves
+      for (let x = 0; x < 800; x += 56) s += `<rect x="${x}" y="0" width="22" height="860" fill="#fff" opacity="0.28"/>`
+      // ventana con noche nevada
+      s += `<rect x="64" y="190" width="220" height="270" rx="110" fill="url(#nsky)" stroke="#fff" stroke-width="12"/>`
+      for (let i = 0; i < 22; i++) s += `<circle cx="${84 + r() * 180}" cy="${210 + r() * 220}" r="${1.5 + r() * 2.5}" fill="#fff" opacity="${0.6 + r() * 0.4}"/>`
+      s += `<path d="M76 430 Q174 392 272 430 V452 H76z" fill="#fff"/><path d="M174 190 V460 M64 320 H284" stroke="#fff" stroke-width="7"/>`
+      s += `<path d="M104 182 q70 30 140 0" fill="none" stroke="#7fbf9f" stroke-width="14" stroke-linecap="round"/><circle cx="174" cy="196" r="10" fill="#f48fb1"/>`
+      // guirnalda de luces
+      s += `<path d="M0 86 Q200 146 400 86 T800 86" fill="none" stroke="#8fae96" stroke-width="5"/>`
+      for (let i = 0; i < 14; i++) { const x = i * 60 + 20; const y = 86 + Math.sin((x / 800) * Math.PI * 2) * -30 + 16; const c = ['#ffe082', '#f48fb1', '#b2ebf2', '#c5e1a5'][i % 4]; s += `<circle cx="${x}" cy="${y}" r="8" fill="${c}"/><circle cx="${x}" cy="${y}" r="18" fill="${c}" opacity="0.28"/>` }
+      // chimenea con calcetines
+      s += `<rect x="24" y="560" width="250" height="300" rx="10" fill="#f1d4c4"/><rect x="58" y="660" width="182" height="200" rx="80" fill="#6d4c41"/>`
+      s += `<path d="M96 860 Q148 720 202 860z" fill="#ffb74d"/><path d="M120 860 Q148 770 178 860z" fill="#fff176"/>`
+      s += `<rect x="10" y="540" width="278" height="28" rx="8" fill="#e5b9a5"/>`
+      for (let i = 0; i < 3; i++) { const x = 48 + i * 82; const c = ['#f48fb1', '#9fd8c3', '#ce93d8'][i]; s += `<path d="M${x} 568 h34 v56 q0 18 -18 18 h-30 q-12 0 -12 -12 q0 -12 14 -12 h12z" fill="${c}"/><rect x="${x - 2}" y="566" width="38" height="14" rx="5" fill="#fff"/>` }
+      // árbol de Navidad
+      s += `<rect x="586" y="800" width="36" height="60" rx="6" fill="#a1887f"/>`
+      for (const [y, w] of [[420, 120], [540, 170], [660, 220]] as const) s += `<path d="M604 ${y - 130} L${604 + w} ${y + 150} Q604 ${y + 176} ${604 - w} ${y + 150}Z" fill="url(#ntree)"/>`
+      s += `<path d="M520 520 Q604 556 690 512 M494 650 Q604 700 716 640 M470 776 Q604 834 742 768" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.85"/>`
+      for (let i = 0; i < 18; i++) { const y = 330 + ((i + r() * 0.8) / 18) * 480; const w = ((y - 290) / 546) * 225; const x = 604 + (r() * 2 - 1) * w * 0.72; s += `<circle cx="${x}" cy="${y}" r="${9 + r() * 5}" fill="${['#f48fb1', '#ffe082', '#b39ddb', '#80deea', '#ffab91'][i % 5]}" stroke="#fff" stroke-width="2"/>` }
+      s += `<path d="M604 248 l12 26 l28 3 l-21 19 l6 28 l-25 -14 l-25 14 l6 -28 l-21 -19 l28 -3z" fill="#ffe082" stroke="#ffca28" stroke-width="3" stroke-linejoin="round"/>`
+      // piso, alfombra y regalos
+      s += `<rect y="860" width="800" height="340" fill="url(#nf)"/>`
+      for (let x = 0; x < 800; x += 100) s += `<path d="M${x} 860 V1200" stroke="#c99a80" stroke-width="2" opacity="0.5"/>`
+      s += `<ellipse cx="400" cy="1110" rx="300" ry="70" fill="#fff8f0"/><ellipse cx="400" cy="1110" rx="250" ry="52" fill="none" stroke="#9fd8c3" stroke-width="10" stroke-dasharray="4 14" stroke-linecap="round"/>`
+      for (const [x, y, w, h, c, k] of [[520, 830, 80, 70, '#f8bbd0', '#ec407a'], [610, 850, 64, 52, '#c5e1a5', '#7cb342'], [690, 822, 76, 80, '#b39ddb', '#7e57c2']] as const) {
+        s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${c}"/><rect x="${x + w / 2 - 6}" y="${y}" width="12" height="${h}" fill="${k}" opacity="0.8"/><rect x="${x}" y="${y + h / 2 - 6}" width="${w}" height="12" fill="${k}" opacity="0.8"/>`
+        s += `<path d="M${x + w / 2} ${y} q-22 -22 -26 -4 q4 12 26 4 q22 -22 26 -4 q-4 12 -26 4" fill="${k}"/>`
+      }
       break
     }
     case 'liso':

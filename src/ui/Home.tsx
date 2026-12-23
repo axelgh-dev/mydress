@@ -6,6 +6,7 @@ import { GAME_TITLE, initialProgress, PLAYER_NAME, todayKey } from '../game/stat
 import { useGame } from '../game/store'
 import { milestone, resetSweet, sweet } from '../game/sweet'
 import { letterUnlocked, LetterView } from './Letter'
+import { activeEvent } from '../game/events'
 import { CoinIcon, CoinPill, Confetti, IconButton, LevelBadge, Modal } from './common'
 
 interface Props {
@@ -21,6 +22,7 @@ export function Home({ onChallenges, onBoutique, onFree, onCloset }: Props) {
   const [confirmReset, setConfirmReset] = useState(false)
   const [gift, setGift] = useState<number | null>(null)
   const [reading, setReading] = useState(false)
+  const ev = activeEvent()
   const dailyReady = p.lastDaily !== todayKey()
   const totalStars = Object.values(p.stars).reduce((a, b) => a + b, 0)
 
@@ -28,7 +30,7 @@ export function Home({ onChallenges, onBoutique, onFree, onCloset }: Props) {
     const y = new Date(); y.setDate(y.getDate() - 1)
     const yKey = `${y.getFullYear()}-${y.getMonth() + 1}-${y.getDate()}`
     const streak = p.lastDaily === yKey ? p.streak + 1 : 1
-    const amount = 80 + Math.min(streak, 7) * 20
+    const amount = (80 + Math.min(streak, 7) * 20) * (ev?.giftBonus ?? 1)
     update((s) => ({ ...s, coins: s.coins + amount, lastDaily: todayKey(), streak }))
     setGift(amount)
     sfx.coin()
@@ -42,8 +44,8 @@ export function Home({ onChallenges, onBoutique, onFree, onCloset }: Props) {
     <div className="bg-cozy relative flex h-full flex-col overflow-hidden">
       {/* adornos flotantes */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        {['♥', '✿', '✦', '♥', '✿', '✦', '♥'].map((c, i) => (
-          <span key={i} className="absolute animate-float text-blush-300/70" style={{ left: `${(i * 15 + 5) % 95}%`, top: `${(i * 23 + 10) % 85}%`, fontSize: 18 + (i % 3) * 10, animationDelay: `${i * 0.7}s` }}>{c}</span>
+        {(ev ? ['❄', '✦', '❄', '♥', '❄', '✦', '❄'] : ['♥', '✿', '✦', '♥', '✿', '✦', '♥']).map((c, i) => (
+          <span key={i} className={`absolute animate-float ${ev && c === '❄' ? 'text-sky-300/80' : 'text-blush-300/70'}`} style={{ left: `${(i * 15 + 5) % 95}%`, top: `${(i * 23 + 10) % 85}%`, fontSize: 18 + (i % 3) * 10, animationDelay: `${i * 0.7}s` }}>{c}</span>
         ))}
       </div>
 
@@ -59,6 +61,11 @@ export function Home({ onChallenges, onBoutique, onFree, onCloset }: Props) {
       <main className="safe-x relative z-10 mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col items-center gap-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] wide:flex-row wide:gap-10 short:gap-6 short:pb-3">
         <div className="text-center wide:order-2 wide:flex-1 wide:text-left">
           <p className="text-sm font-semibold tracking-widest text-blush-500/80 uppercase">¡Hola, {PLAYER_NAME}! ♡</p>
+          {ev && (
+            <div className="mx-auto mb-1 inline-flex animate-fade-up items-center gap-1.5 rounded-full bg-white/85 px-3 py-1 text-xs font-semibold text-blush-600 shadow-sm ring-2 ring-blush-100 wide:mx-0">
+              {ev.emoji} Evento de {ev.name}<span className="hidden sm:inline">: fondo especial, invitada en la boutique y regalo doble</span> ✨
+            </div>
+          )}
           <h1 className="font-script text-4xl leading-tight text-blush-500 drop-shadow-[0_3px_0_#fff] sm:text-5xl md:text-6xl short:text-4xl">{GAME_TITLE}</h1>
           <p className="mt-1 hidden text-plum/70 md:block short:hidden">Viste, combina y brilla en la pasarela. Gana monedas, desbloquea prendas y guarda tus looks favoritos.</p>
 
@@ -83,7 +90,7 @@ export function Home({ onChallenges, onBoutique, onFree, onCloset }: Props) {
         <Confetti count={30} />
         <div className="text-center">
           <div className="mx-auto mb-2 animate-wiggle text-6xl">🎁</div>
-          <h3 className="text-xl font-bold">¡Regalo del día!</h3>
+          <h3 className="text-xl font-bold">{ev ? `¡Regalo doble de ${ev.name}! ${ev.emoji}` : '¡Regalo del día!'}</h3>
           <p className="text-plum/70">Racha de {p.streak} {p.streak === 1 ? 'día' : 'días'} 💕</p>
           <div className="my-4 flex items-center justify-center gap-2 text-3xl font-bold text-amber-600"><CoinIcon size={36} /> +{gift}</div>
           <button className="btn-candy w-full py-3" onClick={() => setGift(null)}>¡Gracias!</button>

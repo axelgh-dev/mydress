@@ -35,6 +35,12 @@
   --animate-spin-slow: spin 14s linear infinite;
 }
 
+@keyframes snowFall {
+  0% { transform: translate(0, -4%); opacity: 0; }
+  8% { opacity: 1; }
+  50% { transform: translate(var(--drift, 0), 48%); }
+  100% { transform: translate(0, 100%); opacity: .7; }
+}
 @keyframes sweetIn {
   0% { opacity: 0; transform: translateY(-14px) scale(.94); }
   60% { opacity: 1; transform: translateY(2px) scale(1.01); }

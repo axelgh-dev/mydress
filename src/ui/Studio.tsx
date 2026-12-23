@@ -2,7 +2,8 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { ITEM_BY_ID, ITEMS, MULTI_SLOTS, TAG_LABEL, type Item, type SlotId } from '../data/catalog'
 import { EYES, HAIR, LIPS, SKIN, TINTS } from '../data/palettes'
 import { bangsFor, isRasterHair, RASTER_BANGS, RASTER_HAIR } from '../data/hair'
-import { BANGS, BROW_STYLES, EYE_STYLES, HAIR_STYLES, MOUTH_STYLES, SCENES } from '../doll/art'
+import { BANGS, BROW_STYLES, EYE_STYLES, HAIR_STYLES, MOUTH_STYLES, SCENES, SEASONAL_SCENES } from '../doll/art'
+import { activeEvent } from '../game/events'
 import { Doll } from '../doll/Doll'
 import { outfitThumb } from '../doll/exportPng'
 import { assetUrl, backgroundLoad, browsSVG, faceSVG, hairBackSVG, hairFrontSVG, headSVG, preload, sceneSVG, scopeSvg } from '../doll/layers'
@@ -66,7 +67,10 @@ export function Studio({ outfit, setOutfit: setOutfitRaw, challenge, onBack, onD
       const cur = equipped[it.slot] ?? []
       if (!cur.includes(id)) equipped[it.slot] = MULTI_SLOTS.includes(it.slot) ? [...cur, id] : [id]
     }
-    setOutfitRaw({ ...o, equipped })
+    // y conservan su color (p. ej. las pecas de Marina)
+    const tints = { ...o.tints }
+    for (const id of locked) if (outfit.tints[id] && !tints[id]) tints[id] = outfit.tints[id]
+    setOutfitRaw({ ...o, equipped, tints })
   }
   const lockedSingle = new Set((locked ?? []).map((id) => ITEM_BY_ID[id]?.slot).filter((sl) => sl && !MULTI_SLOTS.includes(sl)))
   const cats = CATS.filter((c) => !(lockIdentity && ['hair', 'face', 'skin'].includes(c.id)) && !(c.slot && lockedSingle.has(c.slot)))
@@ -156,7 +160,7 @@ export function Studio({ outfit, setOutfit: setOutfitRaw, challenge, onBack, onD
         return { style, color: pick(HAIR), bangs: isRasterHair(style) ? pick(RASTER_BANGS).id : pick(BANGS).id }
       })(),
       face: { ...outfit.face, eyes: pick(EYE_STYLES.filter((e) => e.id !== 'guino')).id, eyeColor: pick(EYES), mouth: pick(MOUTH_STYLES).id, lipColor: pick(LIPS) },
-      scene: challenge ? outfit.scene : pick(SCENES).id,
+      scene: challenge ? outfit.scene : pick(availableScenes(outfit.scene)).id,
     })
     setBurst((b) => b + 1)
   }
@@ -595,13 +599,20 @@ function Thumb({ src, alt, dim, style }: { src: string; alt: string; dim?: boole
   )
 }
 
+/** Fondos que se ofrecen hoy: los de temporada solo durante su evento (o si ya estaba puesto). */
+function availableScenes(current?: string) {
+  const ev = activeEvent()
+  return SCENES.filter((s) => !SEASONAL_SCENES.has(s.id) || ev?.scene === s.id || current === s.id)
+}
+
 const ScenePicker = memo(function ScenePicker({ value, hint, onPick }: { value: string; hint?: string[]; onPick: (id: string) => void }) {
+  const ev = activeEvent()
   return (
     <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-      {SCENES.map((s) => (
+      {availableScenes(value).map((s) => (
         <button key={s.id} onClick={() => onPick(s.id)} className={`overflow-hidden rounded-2xl ring-4 transition duration-300 active:scale-95 ${value === s.id ? 'ring-blush-300 shadow-md' : 'ring-transparent hover:ring-blush-100'}`}>
           <SceneThumb id={s.id} />
-          <div className="bg-white py-1 text-[11px] font-medium">{s.name}{hint?.includes(s.id) ? ' 💡' : ''}</div>
+          <div className="bg-white py-1 text-[11px] font-medium">{SEASONAL_SCENES.has(s.id) && ev ? `${ev.emoji} ` : ''}{s.name}{hint?.includes(s.id) ? ' 💡' : ''}</div>
         </button>
       ))}
     </div>

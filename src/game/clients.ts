@@ -2,6 +2,7 @@
 import { ITEM_BY_ID, MULTI_SLOTS, type SlotId, type Tag } from '../data/catalog'
 import type { Challenge } from './challenges'
 import { scoreOutfit } from './challenges'
+import { activeEvent } from './events'
 import { DEFAULT_OUTFIT, type Outfit } from './state'
 
 export interface Build { sx: number; sy: number }
@@ -30,6 +31,10 @@ export interface Client {
   arrival: string[]
   build: Build
   requests: Request[]
+  /** solo aparece durante este evento de temporada */
+  season?: string
+  /** tintes de sus rasgos (p. ej. pecas más marcadas) */
+  tints?: Record<string, string>
 }
 
 const face = (f: Partial<Outfit['face']>): Outfit['face'] => ({ ...DEFAULT_OUTFIT.face, ...f })
@@ -90,13 +95,31 @@ export const CLIENTS: Client[] = [
       { id: 'fogata', short: 'Fogata al atardecer', text: 'Fogata en la playa al atardecer, con guitarra y estrellitas. Algo bohemio y cómodo.', tags: ['playa', 'bohemio', 'cozy'], scenes: ['playa', 'noche'], must: { slots: ['jacket'], label: 'algo para abrigarse' } },
     ],
   },
+  {
+    id: 'noelia', name: 'Noelia', emoji: '🎄', role: 'Invitada de temporada', color: '#f6d0d6', season: 'navidad',
+    look: { skin: '#e3ab88', hair: { style: 'r2', color: '#9e3324', bangs: 'f9' }, face: face({ eyes: 'brillo', eyeColor: '#3f6fb5', brows: 'arco', mouth: 'sonrisa', lipColor: '#c94a62', blush: 1 }) },
+    traits: ['faceitems/2'],
+    arrival: ['x-top/7', 'x-bottom/5', 'x-shoes/8'],
+    build: { sx: 1, sy: 1 },
+    requests: [
+      { id: 'nochebuena', short: 'Cena de Nochebuena', text: 'Cena de Nochebuena con toda la familia. ¡Quiero verme elegante… y calientita!', tags: ['elegante', 'cozy', 'romantico'], scenes: ['navidad', 'nieve'], must: { slots: ['jacket'], label: 'algo para el frío' } },
+      { id: 'intercambio', short: 'Intercambio de regalos', text: 'Intercambio de regalos con mis amigas. Algo tierno y cómodo para comer galletas.', tags: ['cozy', 'tierno', 'casual'], scenes: ['navidad', 'cafe'] },
+      { id: 'anionuevo', short: 'Fiesta de Año Nuevo', text: '¡Fiesta de Año Nuevo! Quiero brillar cuando den las doce.', tags: ['elegante', 'magico', 'romantico'], scenes: ['noche', 'castillo', 'navidad'], must: { slots: ['dress'], label: 'un vestido' } },
+    ],
+  },
 ]
 export const CLIENT_BY_ID = Object.fromEntries(CLIENTS.map((c) => [c.id, c]))
 
 export interface Visit { client: string; request: string }
 
 export function nextVisit(last?: Visit): Visit {
-  const pool = CLIENTS.filter((c) => c.id !== last?.client)
+  const ev = activeEvent()
+  const special = ev ? CLIENTS.find((c) => c.id === ev.client) : undefined
+  // durante el evento, la invitada de temporada llega seguido (sin repetir dos veces seguidas)
+  if (special && last?.client !== special.id && Math.random() < 0.35) {
+    return { client: special.id, request: special.requests[Math.floor(Math.random() * special.requests.length)].id }
+  }
+  const pool = CLIENTS.filter((c) => c.id !== last?.client && !c.season)
   const c = pool[Math.floor(Math.random() * pool.length)]
   const r = c.requests[Math.floor(Math.random() * c.requests.length)]
   return { client: c.id, request: r.id }
@@ -122,19 +145,19 @@ export function asChallenge(v: Visit): Challenge {
   }
 }
 
-const withEquipped = (look: Client['look'], ids: string[], scene: string): Outfit => {
+const withEquipped = (look: Client['look'], ids: string[], scene: string, tints: Record<string, string> = {}): Outfit => {
   const equipped: Outfit['equipped'] = { underwear: ['underwear/3'], brief: ['bottom/2'] }
   for (const id of ids) {
     const it = ITEM_BY_ID[id]
     if (it) equipped[it.slot] = MULTI_SLOTS.includes(it.slot) ? [...(equipped[it.slot] ?? []), id] : [id]
   }
-  return { ...structuredClone(look), scene, equipped, tints: {} } as Outfit
+  return { ...structuredClone(look), scene, equipped, tints: { ...tints } } as Outfit
 }
 
 /** Cómo llega a la boutique. */
-export const arrivalOutfit = (c: Client) => withEquipped(c.look, [...c.arrival, ...c.traits], 'liso')
+export const arrivalOutfit = (c: Client) => withEquipped(c.look, [...c.arrival, ...c.traits], 'liso', c.tints)
 /** Lista para vestir: en ropa interior, con sus rasgos. */
-export const fittingOutfit = (c: Client) => withEquipped(c.look, c.traits, 'liso')
+export const fittingOutfit = (c: Client) => withEquipped(c.look, c.traits, 'liso', c.tints)
 
 export const RATINGS = [
   { min: 92, id: 'excelente', label: '¡Excelente!', emoji: '🤩', hearts: 5, tip: 140, color: '#f06292' },
