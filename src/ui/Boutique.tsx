@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { TAG_LABEL } from '../data/catalog'
 import { Doll } from '../doll/Doll'
 import { outfitThumb } from '../doll/exportPng'
@@ -13,7 +13,7 @@ import { CoinIcon, CoinPill, Confetti, IconButton } from './common'
 export function BoutiqueArrive({ visit, onStart, onBack, onBook }: { visit: Visit; onStart: () => void; onBack: () => void; onBook: () => void }) {
   const { p } = useGame()
   const { client, request } = visitInfo(visit)
-  const outfit = useMemo(() => arrivalOutfit(client), [client])
+  const [outfit] = useState(() => arrivalOutfit(client))
   const [talk, setTalk] = useState(false)
   useEffect(() => {
     const t = window.setTimeout(() => { setTalk(true); sfx.pop() }, 1300)

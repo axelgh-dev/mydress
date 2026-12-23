@@ -32,4 +32,8 @@ export const TINTS: Tint[] = [
   { id: 'nieve', name: 'Nieve', filter: 'grayscale(1) brightness(1.45) contrast(0.95)', swatch: '#f4f1f4' },
   { id: 'carbon', name: 'Carbón', filter: 'grayscale(1) brightness(0.5) contrast(1.2)', swatch: '#3b3640' },
 ]
-export const TINT_BY_ID: Record<string, Tint> = Object.fromEntries(TINTS.map((t) => [t.id, t]))
+/** tintes internos (no aparecen en el selector): p. ej. pecas más marcadas para piel morena */
+const SPECIAL_TINTS = [
+  { id: 'marcado', name: 'Marcado', filter: 'brightness(0.7) saturate(1.2) drop-shadow(0 0 0 rgba(90,48,28,.55))', swatch: '#5a3020' },
+]
+export const TINT_BY_ID: Record<string, Tint> = Object.fromEntries([...TINTS, ...SPECIAL_TINTS].map((t) => [t.id, t]))

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ITEMS } from '../data/catalog'
 import { Doll } from '../doll/Doll'
 import { sfx } from '../game/sound'
@@ -7,6 +7,7 @@ import { useGame } from '../game/store'
 import { milestone, resetSweet, sweet } from '../game/sweet'
 import { letterUnlocked, LetterView } from './Letter'
 import { activeEvent } from '../game/events'
+import { downloadBackup, parseBackup, restoreSweet, type ParsedBackup } from '../game/backup'
 import { CoinIcon, CoinPill, Confetti, IconButton, LevelBadge, Modal } from './common'
 
 interface Props {
@@ -23,6 +24,18 @@ export function Home({ onChallenges, onBoutique, onFree, onCloset }: Props) {
   const [gift, setGift] = useState<number | null>(null)
   const [reading, setReading] = useState(false)
   const ev = activeEvent()
+  // copia de seguridad
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [restore, setRestore] = useState<Extract<ParsedBackup, { ok: true }> | null>(null)
+  const [backupMsg, setBackupMsg] = useState<string | null>(null)
+  const onFile = async (f: File | undefined) => {
+    if (!f) return
+    const r = parseBackup(await f.text())
+    if (fileRef.current) fileRef.current.value = ''
+    if (!r.ok) { sfx.error(); setBackupMsg(r.error); return }
+    sfx.tap()
+    setRestore(r)
+  }
   const dailyReady = p.lastDaily !== todayKey()
   const totalStars = Object.values(p.stars).reduce((a, b) => a + b, 0)
 
@@ -106,8 +119,40 @@ export function Home({ onChallenges, onBoutique, onFree, onCloset }: Props) {
           <div>👗 Colección: <b>{p.owned.length}</b> / {ITEMS.length} prendas</div>
           <div>💾 Looks guardados: <b>{p.looks.length}</b></div>
         </div>
+        <div className="mb-3 rounded-2xl bg-mint/30 p-3">
+          <div className="mb-1 text-sm font-bold">💾 Copia de seguridad</div>
+          <p className="mb-2 text-xs text-plum/70">Guarda tu progreso en un archivo por si cambias de teléfono o se borran los datos del navegador.</p>
+          <div className="grid grid-cols-2 gap-2">
+            <button className="btn-candy white py-2 text-sm" onClick={() => { sfx.pop(); downloadBackup(p); setBackupMsg('Copia guardada en tus descargas 💖') }}>📥 Guardar copia</button>
+            <button className="btn-candy white py-2 text-sm" onClick={() => { sfx.tap(); fileRef.current?.click() }}>📤 Restaurar copia</button>
+          </div>
+          <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={(e) => void onFile(e.target.files?.[0])} />
+          {backupMsg && <p className="mt-2 text-center text-xs font-semibold text-blush-600">{backupMsg}</p>}
+        </div>
         <button className="w-full py-2 text-sm text-plum/50 underline" onClick={() => setConfirmReset(true)}>Reiniciar progreso</button>
         <button className="btn-candy mt-2 w-full py-2.5" onClick={() => setSettings(false)}>Listo</button>
+      </Modal>
+
+      <Modal open={!!restore} onClose={() => setRestore(null)}>
+        {restore && (
+          <div className="text-center">
+            <div className="mb-2 text-5xl">📤</div>
+            <h3 className="text-lg font-bold">¿Restaurar esta copia?</h3>
+            <p className="my-2 text-sm text-plum/70">Del {restore.date.toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' })}: {restore.progress.coins} monedas, {restore.progress.owned.length} prendas y {restore.progress.looks.length} looks.</p>
+            <p className="mb-4 text-xs text-plum/60">Tu progreso actual se reemplazará por el de la copia.</p>
+            <div className="flex gap-3">
+              <button className="btn-candy white flex-1 py-2.5" onClick={() => setRestore(null)}>Cancelar</button>
+              <button className="btn-candy flex-1 py-2.5" onClick={() => {
+                const r = restore
+                update(() => r.progress)
+                restoreSweet(r.sweet)
+                setRestore(null)
+                setBackupMsg('¡Copia restaurada! Todo volvió a su lugar 💖')
+                sfx.sparkle()
+              }}>Restaurar</button>
+            </div>
+          </div>
+        )}
       </Modal>
 
       <Modal open={confirmReset} onClose={() => setConfirmReset(false)}>

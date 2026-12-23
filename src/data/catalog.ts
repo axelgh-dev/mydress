@@ -231,7 +231,7 @@ export const ITEMS: Item[] = [
     ['14', 'Aletas de dragón marino', ['fantasia', 'playa', 'magico'], 90],
     ['15', 'Aletas doradas', ['fantasia', 'playa'], 80],
     ['16', 'Alitas en las orejas', ['magico', 'tierno', 'fantasia'], 90],
-    ['25', 'Orejas de gatita', ['tierno', 'fantasia'], 90],
+    ['25', 'Orejas de conejita', ['tierno', 'fantasia'], 90],
     ['26', 'Orejas de lince', ['fantasia', 'natural', 'cozy'], 90],
     ['27', 'Orejitas de zorro', ['tierno', 'cozy'], 80],
   ]),

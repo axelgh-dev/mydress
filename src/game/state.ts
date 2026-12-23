@@ -85,18 +85,24 @@ export function initialProgress(): Progress {
   }
 }
 
+/** Completa y repara un progreso guardado (de localStorage o de una copia de seguridad). */
+export function progressFrom(data: Partial<Progress>): Progress {
+  const base = initialProgress()
+  const merged: Progress = { ...base, ...data }
+  // las prendas gratis nuevas siempre se poseen
+  merged.owned = Array.from(new Set([...base.owned, ...(Array.isArray(data.owned) ? data.owned : [])]))
+  merged.outfit = sanitizeOutfit(merged.outfit)
+  merged.boutique = { ...base.boutique, ...(data.boutique ?? {}) }
+  if (typeof merged.coins !== 'number' || !isFinite(merged.coins)) merged.coins = base.coins
+  if (!Array.isArray(merged.looks)) merged.looks = []
+  return merged
+}
+
 export function loadProgress(): Progress {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return initialProgress()
-    const data = JSON.parse(raw) as Partial<Progress>
-    const base = initialProgress()
-    const merged: Progress = { ...base, ...data }
-    // las prendas gratis nuevas siempre se poseen
-    merged.owned = Array.from(new Set([...base.owned, ...(data.owned ?? [])]))
-    merged.outfit = sanitizeOutfit(merged.outfit)
-    merged.boutique = { ...base.boutique, ...(data.boutique ?? {}) }
-    return merged
+    return progressFrom(JSON.parse(raw) as Partial<Progress>)
   } catch {
     return initialProgress()
   }

@@ -62,3 +62,19 @@ Los logros ya mostrados se guardan en `localStorage` (`armario-rachi-sweet`).
 rasgos fijos (`traits`, no se pueden quitar), ropa con la que llegan, complexión (`build`) y sus pedidos
 (estilos, fondos y algo que piden sí o sí). `judgeClient` califica de "Muy mal" a "¡Excelente!" y da propina;
 si se vuelve a vestir a la misma clienta solo se paga la mejora. Pantallas en `src/ui/Boutique.tsx`.
+
+## Carta secreta
+
+`src/data/letter.ts`: título, párrafos y firma de la carta, y las metas para desbloquearla
+(`unlock.stars` estrellas en desafíos **o** `unlock.happyClients` clientas "¡Excelente!").
+Se abre sola una vez en el menú y luego queda el botón 💌 para releerla.
+
+## Eventos de temporada
+
+`src/game/events.ts`: cada evento tiene fechas (`from`/`to`, puede cruzar el año), un fondo especial,
+una clienta de temporada y un multiplicador del regalo diario. Hoy: Navidad (20 dic → 6 ene).
+
+## Copia de seguridad
+
+Ajustes → "Guardar copia" descarga un `.json` con todo el progreso; "Restaurar copia" lo vuelve a cargar
+(pide confirmación). Lógica en `src/game/backup.ts`.

@@ -69,7 +69,7 @@ export const CLIENTS: Client[] = [
     ],
   },
   {
-    id: 'kira', name: 'Kira', emoji: '🎸', role: 'Rockera con orejitas', color: '#f3c6d6',
+    id: 'kira', name: 'Kira', emoji: '🎸', role: 'Rockera conejita', color: '#f3c6d6',
     look: { skin: '#efc0a1', hair: { style: 'cola', color: '#7a2848', bangs: 'recto' }, face: face({ eyes: 'almendra', eyeColor: '#c39a2b', brows: 'recta', mouth: 'gatita', lipColor: '#9b2d48', blush: 0.4 }) },
     traits: ['bodyparts/25'],
     arrival: ['x-top/8', 'x-bottom/2', 'x-shoes/9'],
@@ -100,6 +100,7 @@ export const CLIENTS: Client[] = [
     id: 'marina', name: 'Marina', emoji: '🐚', role: 'Surfista soñadora', color: '#c6ebe4',
     look: { skin: '#a86e4c', hair: { style: 'r6', color: '#73c9b9', bangs: 'f0' }, face: face({ eyes: 'brillo', eyeColor: '#3ba99c', brows: 'suave', mouth: 'abierta', lipColor: '#d9805e', blush: 0.7 }) },
     traits: ['faceitems/3'],
+    tints: { 'faceitems/3': 'marcado' },
     arrival: ['x-top/9', 'x-bottom/7', 'x-shoes/5'],
     build: { sx: 0.99, sy: 1.03 },
     requests: [

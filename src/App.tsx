@@ -148,6 +148,7 @@ function Game() {
           <ul className="mb-4 space-y-1 text-left text-sm text-plum/80">
             <li>👗 <b>Estilo libre</b>: crea sin límites y guarda tus looks.</li>
             <li>👑 <b>Desafíos</b>: sigue el tema y conquista a los jueces.</li>
+            <li>💐 <b>Boutique</b>: viste a tus clientas como te lo pidan.</li>
             <li>🎨 Toca una prenda puesta para elegir su <b>color</b>.</li>
             <li>🎁 Vuelve cada día por tu regalo.</li>
           </ul>
