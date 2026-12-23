@@ -8,6 +8,7 @@ import { asChallenge, fittingOutfit, nextVisit, visitInfo, type Visit } from './
 import { BoutiqueArrive, BoutiqueResult } from './ui/Boutique'
 import { milestone, sweet } from './game/sweet'
 import { SweetNotes } from './ui/SweetNotes'
+import { letterUnlocked, LetterView } from './ui/Letter'
 import { Challenges } from './ui/Challenges'
 import { Closet } from './ui/Closet'
 import { Modal } from './ui/common'
@@ -54,6 +55,15 @@ function Game() {
   }
   const vi = visitInfo(visit)
 
+  // carta secreta: aparece sola en el menú la primera vez que se desbloquea
+  const [letterOpen, setLetterOpen] = useState(false)
+  const letterDue = !p.letterRead && letterUnlocked(p) && screen.name === 'home'
+  useEffect(() => {
+    if (!letterDue) return
+    const t = window.setTimeout(() => setLetterOpen(true), 1200)
+    return () => window.clearTimeout(t)
+  }, [letterDue])
+
   const startChallenge = (ch: Challenge) => {
     setChOutfit(challengeStart(p.outfit))
     go({ name: 'challenge', ch })
@@ -62,6 +72,7 @@ function Game() {
   return (
     <div className="h-full">
       <SweetNotes />
+      {letterOpen && <LetterView surprise onClose={() => { setLetterOpen(false); update((s) => ({ ...s, letterRead: true })) }} />}
       {screen.name === 'home' && (
         <Home onChallenges={() => go({ name: 'challenges' })} onBoutique={() => openBoutique(paid.delivered)} onFree={() => go({ name: 'free' })} onCloset={() => go({ name: 'closet' })} />
       )}

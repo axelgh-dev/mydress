@@ -5,6 +5,7 @@ import { sfx } from '../game/sound'
 import { GAME_TITLE, initialProgress, PLAYER_NAME, todayKey } from '../game/state'
 import { useGame } from '../game/store'
 import { milestone, resetSweet, sweet } from '../game/sweet'
+import { letterUnlocked, LetterView } from './Letter'
 import { CoinIcon, CoinPill, Confetti, IconButton, LevelBadge, Modal } from './common'
 
 interface Props {
@@ -19,6 +20,7 @@ export function Home({ onChallenges, onBoutique, onFree, onCloset }: Props) {
   const [settings, setSettings] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
   const [gift, setGift] = useState<number | null>(null)
+  const [reading, setReading] = useState(false)
   const dailyReady = p.lastDaily !== todayKey()
   const totalStars = Object.values(p.stars).reduce((a, b) => a + b, 0)
 
@@ -49,6 +51,7 @@ export function Home({ onChallenges, onBoutique, onFree, onCloset }: Props) {
         <LevelBadge xp={p.xp} />
         <div className="flex items-center gap-2">
           <CoinPill coins={p.coins} />
+          {p.letterRead && letterUnlocked(p) && <IconButton label="Leer mi carta" onClick={() => { sfx.tap(); setReading(true) }}>💌</IconButton>}
           <IconButton label="Ajustes" onClick={() => { sfx.tap(); setSettings(true) }}>⚙️</IconButton>
         </div>
       </header>
@@ -75,6 +78,7 @@ export function Home({ onChallenges, onBoutique, onFree, onCloset }: Props) {
         </div>
       </main>
 
+      {reading && <LetterView surprise={false} onClose={() => setReading(false)} />}
       <Modal open={gift !== null} onClose={() => setGift(null)}>
         <Confetti count={30} />
         <div className="text-center">
